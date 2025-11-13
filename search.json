@@ -1,0 +1,184 @@
+[
+  {
+    "objectID": "how_to_build_functions.html",
+    "href": "how_to_build_functions.html",
+    "title": "How to Build Markov Chain Functions",
+    "section": "",
+    "text": "This guide teaches you how to think about and construct functions for Markov chain analysis from scratch. Instead of just using pre-made functions, you’ll learn the reasoning behind each one."
+  },
+  {
+    "objectID": "how_to_build_functions.html#the-5-step-process",
+    "href": "how_to_build_functions.html#the-5-step-process",
+    "title": "How to Build Markov Chain Functions",
+    "section": "2.1 The 5-Step Process",
+    "text": "2.1 The 5-Step Process\nWhen building any function, follow these steps:\n\nUnderstand the Mathematics - What formula or algorithm do you need?\nIdentify Inputs and Outputs - What goes in? What comes out?\nBreak Down the Algorithm - What are the individual steps?\nImplement in Code - Translate steps to R code\nTest and Validate - Check with known examples"
+  },
+  {
+    "objectID": "how_to_build_functions.html#key-r-skills-youll-need",
+    "href": "how_to_build_functions.html#key-r-skills-youll-need",
+    "title": "How to Build Markov Chain Functions",
+    "section": "2.2 Key R Skills You’ll Need",
+    "text": "2.2 Key R Skills You’ll Need\n\n2.2.1 1. Matrix Operations\n# Creating matrices\nP &lt;- matrix(c(0.5, 0.3, 0.2,\n              0.2, 0.5, 0.3,\n              0.1, 0.3, 0.6), nrow = 3, byrow = TRUE)\n\n# Matrix multiplication\nP2 &lt;- P %*% P\n\n# Accessing elements\ndiagonal_value &lt;- P[1, 1]\nrow_1 &lt;- P[1, ]\ncol_1 &lt;- P[, 1]\n\n# Row/column operations\nrow_sums &lt;- rowSums(P)\ncol_sums &lt;- colSums(P)\n\n\n2.2.2 2. Loops\n# For loop (when you know how many iterations)\nfor (i in 1:10) {\n  # do something\n}\n\n# While loop (when you don't know when to stop)\nwhile (condition) {\n  # do something\n}\n\n\n2.2.3 3. Random Sampling\n# Sample from discrete distribution\nstates &lt;- 1:3\nprobs &lt;- c(0.2, 0.5, 0.3)\nnext_state &lt;- sample(states, size = 1, prob = probs)\n\n# Set seed for reproducibility\nset.seed(123)\n\n\n2.2.4 4. Storing Results\n# Vector\nresults &lt;- numeric(100)  # pre-allocate\nresults[1] &lt;- 5\n\n# Data frame\ndf &lt;- data.frame(x = 1:10, y = 11:20)\n\n# List (for mixed types)\noutput &lt;- list(value1 = 3.14, value2 = \"text\", value3 = c(1,2,3))"
+  },
+  {
+    "objectID": "how_to_build_functions.html#function-1-simulating-a-markov-chain",
+    "href": "how_to_build_functions.html#function-1-simulating-a-markov-chain",
+    "title": "How to Build Markov Chain Functions",
+    "section": "3.1 Function 1: Simulating a Markov Chain",
+    "text": "3.1 Function 1: Simulating a Markov Chain\n\n3.1.1 Mathematical Understanding\nA Markov chain follows this rule: \\[P(X_{t+1} = j | X_t = i) = P_{ij}\\]\nIn words: The next state depends only on the current state, according to the transition matrix.\n\n\n3.1.2 Step-by-Step Construction\n\n3.1.2.1 Step 1: What do we need?\n\nInputs: Transition matrix \\(P\\), initial distribution \\(\\pi\\), number of steps \\(n\\)\nOutput: Sequence of states visited\n\n\n\n3.1.2.2 Step 2: Algorithm\n\nSample initial state from \\(\\pi\\)\nFor each time step:\n\nLook up current state’s row in \\(P\\)\nSample next state from that row’s probabilities\nStore the next state\n\n\n\n\n3.1.2.3 Step 3: Implementation\n# Version 1: Basic implementation\nsimulate_chain_v1 &lt;- function(P, pi, n) {\n  # Create empty vector to store states\n  states &lt;- numeric(n)\n  \n  # Sample initial state\n  # sample() picks one value from 1:nrow(P) according to probabilities in pi\n  states[1] &lt;- sample(1:nrow(P), size = 1, prob = pi)\n  \n  # Generate remaining states\n  for (t in 2:n) {\n    current_state &lt;- states[t-1]\n    transition_probs &lt;- P[current_state, ]\n    states[t] &lt;- sample(1:nrow(P), size = 1, prob = transition_probs)\n  }\n  \n  return(states)\n}\n\n\n3.1.2.4 Step 4: Add visualization\n# Version 2: With plotting\nsimulate_and_plot_chain &lt;- function(P, pi, n, title) {\n  num_states &lt;- nrow(P)\n  states &lt;- 1:num_states\n  chain &lt;- numeric(n)\n  \n  # Initial state\n  chain[1] &lt;- sample(states, size = 1, prob = pi)\n  \n  # Simulate transitions\n  for (i in 2:n) {\n    prev_state &lt;- chain[i-1]\n    probabilities &lt;- P[prev_state, ]\n    chain[i] &lt;- sample(states, size = 1, prob = probabilities)\n  }\n  \n  # Plot\n  plot(1:n, chain, \n       type = \"s\",           # step function\n       main = title,\n       xlab = \"Time Step\",\n       ylab = \"State\",\n       yaxt = \"n\",           # suppress automatic y-axis\n       ylim = c(0.5, num_states + 0.5),\n       col = \"dodgerblue\")\n  \n  axis(2, at = states, labels = states, las = 1)  # custom y-axis\n  grid()\n  \n  return(chain)  # optionally return the chain\n}\n\n\n\n3.1.3 Key Learning Points\n\nsample() is crucial for random selection\nRow indexing P[i, ] gives transition probabilities from state \\(i\\)\nPre-allocation numeric(n) is more efficient than growing vectors\nStep plot type = \"s\" clearly shows state transitions"
+  },
+  {
+    "objectID": "how_to_build_functions.html#function-2-computing-pn",
+    "href": "how_to_build_functions.html#function-2-computing-pn",
+    "title": "How to Build Markov Chain Functions",
+    "section": "3.2 Function 2: Computing \\(P^n\\)",
+    "text": "3.2 Function 2: Computing \\(P^n\\)\n\n3.2.1 Mathematical Understanding\nThe n-step transition matrix is: \\[P^n = \\underbrace{P \\times P \\times \\cdots \\times P}_{n \\text{ times}}\\]\nThis uses the Chapman-Kolmogorov equation.\n\n\n3.2.2 Step-by-Step Construction\n\n3.2.2.1 Step 1: What do we need?\n\nInput: Matrix \\(P\\), integer \\(n\\)\nOutput: Matrix \\(P^n\\)\n\n\n\n3.2.2.2 Step 2: Algorithm\n\nStart with \\(P^1 = P\\)\nMultiply by \\(P\\) repeatedly: \\(P^2 = P \\times P\\), \\(P^3 = P^2 \\times P\\), etc.\n\n\n\n3.2.2.3 Step 3: Implementation\n# Version 1: Simple loop\nget_P_n_v1 &lt;- function(P, n) {\n  result &lt;- P\n  for (i in 2:n) {\n    result &lt;- result %*% P  # %*% is matrix multiplication\n  }\n  return(result)\n}\n\n# Version 2: With validation\nget_P_n &lt;- function(P, n) {\n  # Input validation\n  if (n &lt;= 0 || n %% 1 != 0) {\n    stop(\"n must be a positive integer.\")\n  }\n  \n  # Base case\n  if (n == 1) {\n    return(P)\n  }\n  \n  # Compute P^n iteratively\n  P_n &lt;- P\n  for (i in 2:n) {\n    P_n &lt;- P_n %*% P\n  }\n  \n  return(P_n)\n}\n\n\n\n3.2.3 Alternative: More Efficient for Large n\n# Using eigendecomposition (advanced)\nget_P_n_eigen &lt;- function(P, n) {\n  eigen_decomp &lt;- eigen(P)\n  V &lt;- eigen_decomp$vectors\n  D &lt;- diag(eigen_decomp$values)\n  \n  # P^n = V * D^n * V^(-1)\n  D_n &lt;- diag(eigen_decomp$values^n)\n  P_n &lt;- V %*% D_n %*% solve(V)\n  \n  return(Re(P_n))  # Take real part (imaginary parts are numerical error)\n}\n\n\n3.2.4 Key Learning Points\n\n%*% is matrix multiplication (not * which is element-wise)\nValidation prevents errors from bad inputs\nBase cases make code clearer\nFor large \\(n\\), eigendecomposition is faster"
+  },
+  {
+    "objectID": "how_to_build_functions.html#function-3-maximum-likelihood-estimation",
+    "href": "how_to_build_functions.html#function-3-maximum-likelihood-estimation",
+    "title": "How to Build Markov Chain Functions",
+    "section": "3.3 Function 3: Maximum Likelihood Estimation",
+    "text": "3.3 Function 3: Maximum Likelihood Estimation\n\n3.3.1 Mathematical Understanding\nThe ML estimator for transition probabilities is: \\[\\hat{P}_{ij} = \\frac{N_{ij}}{\\sum_k N_{ik}}\\]\nwhere \\(N_{ij}\\) = count of transitions from \\(i\\) to \\(j\\).\n\n\n3.3.2 Step-by-Step Construction\n\n3.3.2.1 Step 1: What do we need?\n\nInput: Vector of observed states, number of states\nOutput: Estimated transition matrix\n\n\n\n3.3.2.2 Step 2: Algorithm\n\nCreate a count matrix (initially all zeros)\nGo through consecutive state pairs\nIncrement count for each transition observed\nNormalize each row to sum to 1\n\n\n\n3.3.2.3 Step 3: Building Up the Solution\n# Version 1: Understanding the counting\ncount_transitions &lt;- function(states, n_states) {\n  n &lt;- length(states)\n  counts &lt;- matrix(0, nrow = n_states, ncol = n_states)\n  \n  # Count each transition\n  for (t in 1:(n-1)) {\n    from_state &lt;- states[t]\n    to_state &lt;- states[t+1]\n    counts[from_state, to_state] &lt;- counts[from_state, to_state] + 1\n  }\n  \n  return(counts)\n}\n\n# Test it\nstates &lt;- c(1, 2, 2, 3, 1, 2)\ncounts &lt;- count_transitions(states, 3)\nprint(counts)\n# Should show: 1→2 once, 2→2 once, 2→3 once, 3→1 once, 1→2 once\n# Version 2: Convert counts to probabilities\nestimate_transition_matrix &lt;- function(states, n_states) {\n  n &lt;- length(states)\n  P_hat &lt;- matrix(0, nrow = n_states, ncol = n_states)\n  \n  # Count transitions\n  for (i in 1:(n - 1)) {\n    P_hat[states[i], states[i + 1]] &lt;- P_hat[states[i], states[i + 1]] + 1\n  }\n  \n  # Normalize rows\n  row_sums &lt;- rowSums(P_hat)\n  for (i in 1:n_states) {\n    if (row_sums[i] &gt; 0) {  # avoid division by zero\n      P_hat[i, ] &lt;- P_hat[i, ] / row_sums[i]\n    }\n  }\n  \n  return(P_hat)\n}\n\n\n\n3.3.3 Key Learning Points\n\nConsecutive pairs: states[i] and states[i+1] form transitions\nIncrementing: count &lt;- count + 1 updates the count\nRow normalization: Divide by row sum to get probabilities\nZero division check: Important when some states aren’t visited"
+  },
+  {
+    "objectID": "how_to_build_functions.html#function-4-frobenius-norm",
+    "href": "how_to_build_functions.html#function-4-frobenius-norm",
+    "title": "How to Build Markov Chain Functions",
+    "section": "3.4 Function 4: Frobenius Norm",
+    "text": "3.4 Function 4: Frobenius Norm\n\n3.4.1 Mathematical Understanding\nThe Frobenius norm measures the “distance” between two matrices: \\[\\|A - B\\|_F = \\sqrt{\\sum_i \\sum_j (A_{ij} - B_{ij})^2}\\]\n\n\n3.4.2 Step-by-Step Construction\n\n3.4.2.1 Step 1: Break down the formula\n\nCompute difference: \\(A - B\\)\nSquare each element\nSum all squared elements\nTake square root\n\n\n\n3.4.2.2 Step 2: Implementation\n# Version 1: Explicit steps\nfrobenius_norm_v1 &lt;- function(A, B) {\n  diff &lt;- A - B                    # element-wise difference\n  squared &lt;- diff^2                # element-wise square\n  sum_of_squares &lt;- sum(squared)   # sum all elements\n  result &lt;- sqrt(sum_of_squares)   # square root\n  return(result)\n}\n\n# Version 2: Concise\nfrobenius_norm &lt;- function(A, B) {\n  return(sqrt(sum((A - B)^2)))\n}\n\n\n\n3.4.3 Key Learning Points\n\nElement-wise operations: -, ^2 work element-by-element on matrices\nsum() adds all elements in a matrix\nParentheses matter: (A - B)^2 squares each element"
+  },
+  {
+    "objectID": "how_to_build_functions.html#function-5-first-return-time-distribution",
+    "href": "how_to_build_functions.html#function-5-first-return-time-distribution",
+    "title": "How to Build Markov Chain Functions",
+    "section": "3.5 Function 5: First Return Time Distribution",
+    "text": "3.5 Function 5: First Return Time Distribution\n\n3.5.1 Mathematical Understanding\nWe want to compute \\(f_{ii}(n)\\) using: \\[f_{ii}(n) = P_{ii}(n) - \\sum_{k=1}^{n-1} f_{ii}(k) \\cdot P_{ii}(n-k)\\]\nThis requires: 1. Computing \\(P^n\\) for various \\(n\\) 2. Extracting diagonal elements \\(P_{ii}(n)\\) 3. Using recurrence relation\n\n\n3.5.2 Step-by-Step Construction\n\n3.5.2.1 Step 1: Understanding what we need\n\nNeed to compute matrix powers: \\(P, P^2, P^3, \\ldots\\)\nNeed to track \\(P_{ii}(n)\\) (diagonal values)\nNeed to compute \\(f_{ii}(n)\\) recursively\n\n\n\n3.5.2.2 Step 2: Building piece by piece\n# Version 1: Just get P_ii(n) values\nget_P_ii_values &lt;- function(P, state_i, n_max) {\n  P_ii &lt;- numeric(n_max)\n  P_n &lt;- diag(nrow(P))  # Start with identity matrix\n  \n  for (n in 1:n_max) {\n    P_n &lt;- P_n %*% P       # Compute P^n\n    P_ii[n] &lt;- P_n[state_i, state_i]  # Extract diagonal\n  }\n  \n  return(P_ii)\n}\n# Version 2: Compute f_ii using recurrence\ncompute_fii &lt;- function(P, state_i, n_max = 20) {\n  n_states &lt;- nrow(P)\n  \n  # Storage\n  Pn &lt;- diag(n_states)  # P^0 = Identity\n  Pii &lt;- numeric(n_max)\n  fii &lt;- numeric(n_max)\n  \n  # Base case: n = 1\n  Pii[1] &lt;- P[state_i, state_i]\n  fii[1] &lt;- Pii[1]  # f_ii(1) = P_ii(1)\n  \n  # Recurrence for n &gt;= 2\n  for (n in 2:n_max) {\n    Pn &lt;- Pn %*% P          # P^n = P^(n-1) * P\n    Pii[n] &lt;- Pn[state_i, state_i]\n    \n    # Compute sum: Σ f_ii(k) * P_ii(n-k)\n    sum_term &lt;- 0\n    for (k in 1:(n-1)) {\n      sum_term &lt;- sum_term + fii[k] * Pii[n - k]\n    }\n    \n    # Apply recurrence relation\n    fii[n] &lt;- Pii[n] - sum_term\n  }\n  \n  return(data.frame(n = 1:n_max, Pii = Pii, fii = fii))\n}\n\n\n\n3.5.3 Key Learning Points\n\nCumulative computation: Store \\(P^n\\) and update in each iteration\nRecurrence relations: Use previous values to compute new ones\nIndex arithmetic: n - k to look back in the sequence\nData frames: Good for returning multiple related sequences"
+  },
+  {
+    "objectID": "how_to_build_functions.html#pattern-1-iterative-accumulation",
+    "href": "how_to_build_functions.html#pattern-1-iterative-accumulation",
+    "title": "How to Build Markov Chain Functions",
+    "section": "4.1 Pattern 1: Iterative Accumulation",
+    "text": "4.1 Pattern 1: Iterative Accumulation\nWhen to use: Computing sums, products, or sequences\n# Template\naccumulate_something &lt;- function(data, n) {\n  result &lt;- initial_value\n  \n  for (i in 1:n) {\n    result &lt;- update_rule(result, data[i])\n  }\n  \n  return(result)\n}\n\n# Example: Sum of squares\nsum_of_squares &lt;- function(x) {\n  result &lt;- 0\n  for (value in x) {\n    result &lt;- result + value^2\n  }\n  return(result)\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#pattern-2-matrix-power-iteration",
+    "href": "how_to_build_functions.html#pattern-2-matrix-power-iteration",
+    "title": "How to Build Markov Chain Functions",
+    "section": "4.2 Pattern 2: Matrix Power Iteration",
+    "text": "4.2 Pattern 2: Matrix Power Iteration\nWhen to use: Computing \\(P^n\\), checking convergence\n# Template\nmatrix_power_pattern &lt;- function(P, n) {\n  result &lt;- diag(nrow(P))  # or P for n &gt;= 1\n  \n  for (i in 1:n) {\n    result &lt;- result %*% P\n  }\n  \n  return(result)\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#pattern-3-transition-counting",
+    "href": "how_to_build_functions.html#pattern-3-transition-counting",
+    "title": "How to Build Markov Chain Functions",
+    "section": "4.3 Pattern 3: Transition Counting",
+    "text": "4.3 Pattern 3: Transition Counting\nWhen to use: Estimating probabilities from data\n# Template\ncount_and_normalize &lt;- function(observations, n_categories) {\n  counts &lt;- matrix(0, n_categories, n_categories)\n  \n  # Count\n  for (i in 1:(length(observations) - 1)) {\n    from &lt;- observations[i]\n    to &lt;- observations[i + 1]\n    counts[from, to] &lt;- counts[from, to] + 1\n  }\n  \n  # Normalize\n  for (i in 1:n_categories) {\n    total &lt;- sum(counts[i, ])\n    if (total &gt; 0) {\n      counts[i, ] &lt;- counts[i, ] / total\n    }\n  }\n  \n  return(counts)\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#pattern-4-recursive-computation",
+    "href": "how_to_build_functions.html#pattern-4-recursive-computation",
+    "title": "How to Build Markov Chain Functions",
+    "section": "4.4 Pattern 4: Recursive Computation",
+    "text": "4.4 Pattern 4: Recursive Computation\nWhen to use: Computing sequences where each term depends on previous terms\n# Template\nrecursive_sequence &lt;- function(n_max) {\n  values &lt;- numeric(n_max)\n  values[1] &lt;- base_case_value\n  \n  for (n in 2:n_max) {\n    # Use values[1], values[2], ..., values[n-1] to compute values[n]\n    values[n] &lt;- compute_from_previous(values[1:(n-1)])\n  }\n  \n  return(values)\n}\n\n# Example: Fibonacci\nfibonacci &lt;- function(n) {\n  fib &lt;- numeric(n)\n  fib[1] &lt;- 1\n  fib[2] &lt;- 1\n  \n  for (i in 3:n) {\n    fib[i] &lt;- fib[i-1] + fib[i-2]\n  }\n  \n  return(fib)\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#strategy-1-print-intermediate-values",
+    "href": "how_to_build_functions.html#strategy-1-print-intermediate-values",
+    "title": "How to Build Markov Chain Functions",
+    "section": "5.1 Strategy 1: Print Intermediate Values",
+    "text": "5.1 Strategy 1: Print Intermediate Values\n# Add cat() or print() statements\ncompute_something &lt;- function(P, n) {\n  cat(\"Input matrix P:\\n\")\n  print(P)\n  \n  result &lt;- P\n  for (i in 2:n) {\n    result &lt;- result %*% P\n    cat(sprintf(\"After iteration %d:\\n\", i))\n    print(result)\n  }\n  \n  return(result)\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#strategy-2-test-with-simple-cases",
+    "href": "how_to_build_functions.html#strategy-2-test-with-simple-cases",
+    "title": "How to Build Markov Chain Functions",
+    "section": "5.2 Strategy 2: Test with Simple Cases",
+    "text": "5.2 Strategy 2: Test with Simple Cases\n# Identity matrix: P^n should equal P^n\nP_identity &lt;- diag(3)\ntest1 &lt;- get_P_n(P_identity, 5)\n# Should equal identity\n\n# Absorbing state matrix\nP_absorbing &lt;- matrix(c(1, 0, 0,\n                        0.5, 0.5, 0,\n                        0.3, 0.3, 0.4), nrow = 3, byrow = TRUE)\ntest2 &lt;- get_P_n(P_absorbing, 100)\n# All rows should converge to [1, 0, 0]"
+  },
+  {
+    "objectID": "how_to_build_functions.html#strategy-3-check-invariants",
+    "href": "how_to_build_functions.html#strategy-3-check-invariants",
+    "title": "How to Build Markov Chain Functions",
+    "section": "5.3 Strategy 3: Check Invariants",
+    "text": "5.3 Strategy 3: Check Invariants\n# For transition matrices: rows should sum to 1\ncheck_stochastic &lt;- function(P) {\n  row_sums &lt;- rowSums(P)\n  if (any(abs(row_sums - 1) &gt; 1e-10)) {\n    warning(\"Matrix is not stochastic!\")\n    print(row_sums)\n  }\n}\n\n# Use before returning\nestimate_transition_matrix &lt;- function(states, n_states) {\n  # ... code ...\n  check_stochastic(P_hat)\n  return(P_hat)\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#strategy-4-validate-against-known-results",
+    "href": "how_to_build_functions.html#strategy-4-validate-against-known-results",
+    "title": "How to Build Markov Chain Functions",
+    "section": "5.4 Strategy 4: Validate Against Known Results",
+    "text": "5.4 Strategy 4: Validate Against Known Results\n# Example: For a 2-state chain with specific structure\nP_test &lt;- matrix(c(0.7, 0.3,\n                   0.4, 0.6), nrow = 2, byrow = TRUE)\n\n# Stationary distribution is known: solve π = πP\n# For this matrix: π = [0.5714, 0.4286]\nP_100 &lt;- get_P_n(P_test, 100)\nstationary &lt;- P_100[1, ]\n\nif (abs(stationary[1] - 4/7) &gt; 0.01) {\n  warning(\"Stationary distribution is wrong!\")\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#step-by-step-template",
+    "href": "how_to_build_functions.html#step-by-step-template",
+    "title": "How to Build Markov Chain Functions",
+    "section": "6.1 Step-by-Step Template",
+    "text": "6.1 Step-by-Step Template\nWhen you need to create a new function:\n\n6.1.1 1. Define the Problem\n\nWhat is the mathematical concept?\nWhat formula or algorithm is involved?\n\n\n\n6.1.2 2. Specify Inputs and Outputs\n\nWhat data do I need? (matrices, vectors, scalars)\nWhat should the function return? (single value, matrix, data frame)\n\n\n\n6.1.3 3. Write Pseudocode\nfunction_name(inputs):\n    step 1: initialize variables\n    step 2: for each item in data:\n        step 2a: do calculation\n        step 2b: update result\n    step 3: return result\n\n\n6.1.4 4. Implement in R\nfunction_name &lt;- function(inputs) {\n  # Step 1\n  result &lt;- initial_value\n  \n  # Step 2\n  for (i in 1:n) {\n    # Step 2a\n    # Step 2b\n  }\n  \n  # Step 3\n  return(result)\n}\n\n\n6.1.5 5. Test\n# Simple test case\ntest_input &lt;- simple_example\nexpected_output &lt;- known_answer\nactual_output &lt;- function_name(test_input)\n\nif (!all.equal(expected_output, actual_output)) {\n  stop(\"Test failed!\")\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#exercise-1-build-a-state-frequency-counter",
+    "href": "how_to_build_functions.html#exercise-1-build-a-state-frequency-counter",
+    "title": "How to Build Markov Chain Functions",
+    "section": "7.1 Exercise 1: Build a State Frequency Counter",
+    "text": "7.1 Exercise 1: Build a State Frequency Counter\nGoal: Create a function that counts how many times each state is visited.\nHints: - Input: vector of states - Output: vector of counts - Use table() or a loop\nSolution:\ncount_state_visits &lt;- function(states, n_states) {\n  counts &lt;- numeric(n_states)\n  \n  for (state in states) {\n    counts[state] &lt;- counts[state] + 1\n  }\n  \n  return(counts)\n}\n\n# Or using built-in function\ncount_state_visits_v2 &lt;- function(states, n_states) {\n  tab &lt;- table(factor(states, levels = 1:n_states))\n  return(as.numeric(tab))\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#exercise-2-compute-mean-first-passage-time",
+    "href": "how_to_build_functions.html#exercise-2-compute-mean-first-passage-time",
+    "title": "How to Build Markov Chain Functions",
+    "section": "7.2 Exercise 2: Compute Mean First Passage Time",
+    "text": "7.2 Exercise 2: Compute Mean First Passage Time\nGoal: Average time to reach state \\(j\\) starting from state \\(i\\).\nFormula: Solve system of equations: \\(m_{ij} = 1 + \\sum_{k \\neq j} P_{ik} m_{kj}\\)\nHints: - This requires solving linear equations - Use solve() function - Build the system: \\(M = (I - P_{\\neg j})^{-1} \\mathbf{1}\\)\nSolution:\nmean_first_passage_time &lt;- function(P, from_state, to_state) {\n  n &lt;- nrow(P)\n  \n  # Remove target state row and column\n  P_reduced &lt;- P[-to_state, -to_state]\n  \n  # Solve (I - P_reduced) * m = 1\n  I &lt;- diag(nrow(P_reduced))\n  ones &lt;- rep(1, nrow(P_reduced))\n  m &lt;- solve(I - P_reduced, ones)\n  \n  # Insert result for the state we're interested in\n  if (from_state &lt; to_state) {\n    return(m[from_state])\n  } else {\n    return(m[from_state - 1])\n  }\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#exercise-3-detect-periodicity",
+    "href": "how_to_build_functions.html#exercise-3-detect-periodicity",
+    "title": "How to Build Markov Chain Functions",
+    "section": "7.3 Exercise 3: Detect Periodicity",
+    "text": "7.3 Exercise 3: Detect Periodicity\nGoal: Find the period of a state (GCD of return times).\nHints: - Find all \\(n\\) where \\(P_{ii}^n &gt; 0\\) - Compute GCD of these values - Use recursion for GCD\nSolution:\n# Helper: GCD\ngcd &lt;- function(a, b) {\n  while (b != 0) {\n    temp &lt;- b\n    b &lt;- a %% b\n    a &lt;- temp\n  }\n  return(a)\n}\n\n# Main function\ncompute_period &lt;- function(P, state_i, n_max = 100) {\n  P_n &lt;- diag(nrow(P))\n  return_times &lt;- c()\n  \n  for (n in 1:n_max) {\n    P_n &lt;- P_n %*% P\n    if (P_n[state_i, state_i] &gt; 1e-10) {\n      return_times &lt;- c(return_times, n)\n    }\n  }\n  \n  if (length(return_times) == 0) {\n    return(Inf)  # State is transient\n  }\n  \n  # Compute GCD of all return times\n  period &lt;- return_times[1]\n  for (t in return_times[-1]) {\n    period &lt;- gcd(period, t)\n  }\n  \n  return(period)\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#understand-dont-memorize",
+    "href": "how_to_build_functions.html#understand-dont-memorize",
+    "title": "How to Build Markov Chain Functions",
+    "section": "8.1 1. Understand, Don’t Memorize",
+    "text": "8.1 1. Understand, Don’t Memorize\n\nWhy it works is more important than what the code is\nDraw diagrams of what the algorithm does\nWork through examples by hand first"
+  },
+  {
+    "objectID": "how_to_build_functions.html#build-a-mental-toolkit",
+    "href": "how_to_build_functions.html#build-a-mental-toolkit",
+    "title": "How to Build Markov Chain Functions",
+    "section": "8.2 2. Build a Mental Toolkit",
+    "text": "8.2 2. Build a Mental Toolkit\nCore operations you’ll use repeatedly: - Matrix multiplication (%*%) - Row/column access (P[i, ], P[, j]) - Loops (for, while) - Sampling (sample()) - Accumulation (sum, count)"
+  },
+  {
+    "objectID": "how_to_build_functions.html#code-in-layers",
+    "href": "how_to_build_functions.html#code-in-layers",
+    "title": "How to Build Markov Chain Functions",
+    "section": "8.3 3. Code in Layers",
+    "text": "8.3 3. Code in Layers\nStart simple, add complexity: 1. Version 1: Basic functionality, no error checking 2. Version 2: Add input validation 3. Version 3: Add output formatting 4. Version 4: Optimize performance"
+  },
+  {
+    "objectID": "how_to_build_functions.html#keep-examples-handy",
+    "href": "how_to_build_functions.html#keep-examples-handy",
+    "title": "How to Build Markov Chain Functions",
+    "section": "8.4 4. Keep Examples Handy",
+    "text": "8.4 4. Keep Examples Handy\nFor each function, have a simple test case you can run to verify it works."
+  },
+  {
+    "objectID": "how_to_build_functions.html#document-as-you-go",
+    "href": "how_to_build_functions.html#document-as-you-go",
+    "title": "How to Build Markov Chain Functions",
+    "section": "8.5 5. Document as You Go",
+    "text": "8.5 5. Document as You Go\nmy_function &lt;- function(x) {\n  # Purpose: What this function does\n  # Input: What x should be\n  # Output: What gets returned\n  # Example: my_function(5) returns 25\n  \n  # Your code here\n}"
+  },
+  {
+    "objectID": "how_to_build_functions.html#practice-by-modifying",
+    "href": "how_to_build_functions.html#practice-by-modifying",
+    "title": "How to Build Markov Chain Functions",
+    "section": "8.6 6. Practice by Modifying",
+    "text": "8.6 6. Practice by Modifying\nTake existing functions and: - Change them to compute something slightly different - Add new features - Combine two functions into one - Break one function into helper functions"
+  }
+]
